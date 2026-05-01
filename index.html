@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cantex Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--s1:#0d1018;--s2:#131720;--s3:#1b2230;--b:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--g:#00e5a0;--g2:rgba(0,229,160,0.1);--g3:rgba(0,229,160,0.05);--r:#ff4d6a;--y:#f5c542;--t:#dce6f0;--m:#455060;--m2:#6a7d90;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--t);font-family:'DM Mono',monospace;max-width:480px;margin:0 auto;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(0,229,160,0.04) 0%,transparent 60%);pointer-events:none;}
+.page{display:none;flex-direction:column;min-height:100vh;padding:20px 16px 40px;position:relative;z-index:1;}
+.page.on{display:flex;}
+/* Setup */
+.logo{display:flex;align-items:center;gap:10px;margin:12px 0 28px;}
+.lm{width:34px;height:34px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#000;}
+.lt{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}.lt em{color:var(--g);font-style:normal;}
+h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;}
+.sub{font-size:11px;color:var(--m2);line-height:1.7;margin-bottom:24px;}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.field label{font-size:9px;color:var(--m2);letter-spacing:1.5px;text-transform:uppercase;}
+.field input{background:var(--s2);border:1px solid var(--b2);color:var(--t);padding:13px 14px;border-radius:10px;font-family:'DM Mono',monospace;font-size:12px;outline:none;width:100%;}
+.field input:focus{border-color:rgba(0,229,160,.5);}
+.field input::placeholder{color:var(--m);}
+.hint{font-size:10px;color:var(--m);margin-top:3px;line-height:1.5;}
+.bbig{width:100%;padding:15px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;border:none;cursor:pointer;margin-top:4px;}
+.bbig.g{background:var(--g);color:#000;}.bbig.g:active{filter:brightness(.9);}
+.nbox{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:10px;color:var(--m2);line-height:1.7;}
+.nbox strong{color:var(--y);}
+/* Dashboard */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 16px;}
+.tlogo{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;}.tlogo em{color:var(--g);font-style:normal;}
+.pill{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid;}
+.pill.on{color:var(--g);background:var(--g3);border-color:rgba(0,229,160,.2);}
+.pill.off{color:var(--m2);background:var(--s2);border-color:var(--b);}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.dot.pulse{animation:p 2s infinite;}
+@keyframes p{0%,100%{opacity:1;}50%{opacity:.3;}}
+/* Fee hero */
+.fee-box{background:var(--s1);border:1px solid var(--b);border-radius:14px;padding:20px;margin-bottom:12px;text-align:center;position:relative;overflow:hidden;}
+.fee-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,229,160,0.05) 0%,transparent 70%);}
+.fee-lbl{font-size:9px;color:var(--m);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;position:relative;}
+.fee-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;position:relative;}
+.fee-num.cheap{color:var(--g);}.fee-num.mid{color:var(--y);}.fee-num.high{color:var(--r);}
+.fee-cc{font-size:14px;color:var(--m2);margin-left:4px;}
+.fee-sub{font-size:10px;color:var(--m);margin-top:8px;position:relative;}
+.fee-track{margin-top:14px;background:var(--s2);border-radius:6px;height:6px;overflow:hidden;position:relative;}
+.fee-fill{height:100%;border-radius:6px;transition:width .6s,background .6s;}
+/* Controls */
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.cbtn{padding:14px;border-radius:11px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;border:none;cursor:pointer;transition:all .15s;}
+.cbtn.s{background:var(--g);color:#000;}.cbtn.x{background:rgba(255,77,106,.12);color:var(--r);border:1px solid rgba(255,77,106,.25);}
+.cbtn:disabled{opacity:.35;cursor:not-allowed;}.cbtn:active:not(:disabled){transform:scale(.97);}
+/* Cards */
+.card{background:var(--s1);border:1px solid var(--b);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+.ch{padding:12px 16px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}.cb{padding:14px 16px;}
+/* Rules */
+.ri{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:13px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.ri:last-child{margin-bottom:0;}.rinfo{flex:1;min-width:0;}
+.rpair{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.rdesc{font-size:10px;color:var(--m2);margin-top:3px;line-height:1.5;}
+.rbadge{font-size:10px;color:var(--g);background:var(--g2);border:1px solid rgba(0,229,160,.2);padding:3px 8px;border-radius:5px;white-space:nowrap;flex-shrink:0;}
+.tog{width:36px;height:20px;border-radius:10px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.tog.on{background:var(--g);}.tog.off{background:var(--s3);border:1px solid var(--b2);}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+.tog.on::after{left:19px;}.tog.off::after{left:3px;}
+.rdel{width:24px;height:24px;border-radius:6px;background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.2);color:var(--r);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+/* Form */
+.form{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:14px;margin-top:10px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mf{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.mf label{font-size:8px;color:var(--m2);letter-spacing:1.2px;text-transform:uppercase;}
+.mf input,.mf select{background:var(--s1);border:1px solid var(--b2);color:var(--t);padding:10px 11px;border-radius:8px;font-family:'DM Mono',monospace;font-size:12px;outline:none;width:100%;}
+.mf input:focus,.mf select:focus{border-color:rgba(0,229,160,.4);}.mf select option{background:var(--s1);}
+.mhint{font-size:9px;color:var(--m);margin-top:3px;}
+.badd{width:100%;padding:12px;border-radius:9px;background:var(--g);color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;border:none;cursor:pointer;margin-top:4px;}
+.bghost{width:100%;padding:12px;border-radius:9px;background:var(--s2);color:var(--m2);font-family:'DM Mono',monospace;font-size:11px;border:1px solid var(--b2);cursor:pointer;margin-top:6px;}
+/* Trades */
+.ti{padding:10px 0;border-bottom:1px solid var(--b);}.ti:last-child{border-bottom:none;}
+.ttop{display:flex;justify-content:space-between;align-items:center;}
+.tpair{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}.tfee{font-size:10px;color:var(--g);}
+.tmeta{font-size:9px;color:var(--m);margin-top:3px;}
+/* Log */
+.loglist{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto;}
+.le{display:flex;gap:8px;font-size:10px;line-height:1.5;}
+.lt2{color:var(--m);flex-shrink:0;width:52px;}.lm{color:var(--m2);}
+.lm.success{color:var(--g);}.lm.error{color:var(--r);}.lm.warn{color:var(--y);}
+.empty{color:var(--m);font-size:11px;text-align:center;padding:10px 0;}
+.klink{font-size:10px;color:var(--m2);text-align:center;padding:20px 0 0;cursor:pointer;text-decoration:underline;}
+.warn{background:rgba(245,197,66,.07);border:1px solid rgba(245,197,66,.2);border-radius:9px;padding:10px 13px;font-size:10px;color:var(--y);line-height:1.6;margin-bottom:12px;}
+::-webkit-scrollbar{width:2px;}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div class="page on" id="pg-setup">
+  <div class="logo"><div class="lm">C</div><div class="lt">Cantex<em>Bot</em></div></div>
+  <h1>Welcome 👋</h1>
+  <div class="sub">Watches the CC network fee and automatically swaps when it hits your target price.</div>
+  <div class="field">
+    <label>Intent Trading Key</label>
+    <input id="ikey" type="password" placeholder="Paste your intent trading key" autocomplete="off" spellcheck="false">
+    <div class="hint">Cantex → Settings → Advance Setting → Reveal Trading Key</div>
+  </div>
+  <button class="bbig g" onclick="saveKey()">Get Started →</button>
+  <div class="nbox"><strong>🔒 Private.</strong> Your key is only stored in this browser and used to sign swaps. It is never shared with anyone.</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="pg-dash">
+  <div class="topbar">
+    <div class="tlogo">Cantex<em>Bot</em></div>
+    <div class="pill off" id="pill"><div class="dot" id="dot"></div><span id="stxt">STOPPED</span></div>
+  </div>
+
+  <div class="warn" id="warn-ecdsa" style="display:none">⚠️ Signing library missing — Railway will install it automatically.</div>
+
+  <!-- Fee -->
+  <div class="fee-box">
+    <div class="fee-lbl">Current CC Network Fee</div>
+    <div><span class="fee-num" id="fee-num">—</span><span class="fee-cc">CC</span></div>
+    <div class="fee-sub" id="fee-sub">Start bot to see live fee</div>
+    <div class="fee-track"><div class="fee-fill" id="fee-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="ctrl">
+    <button class="cbtn s" id="bstart" onclick="startBot()">▶ Start</button>
+    <button class="cbtn x" id="bstop" onclick="stopBot()" disabled>■ Stop</button>
+  </div>
+
+  <!-- Rules -->
+  <div class="card">
+    <div class="ch"><div class="ct">Swap Rules</div><div style="font-size:9px;color:var(--m2)" id="rcount">0 rules</div></div>
+    <div class="cb">
+      <div id="rules-list"><div class="empty">No rules yet</div></div>
+      <button class="bghost" id="fbtn" onclick="toggleForm()">+ Add Rule</button>
+      <div class="form" id="form" style="display:none">
+        <div class="frow">
+          <div class="mf"><label>Sell Token</label><select id="f-sell"><option value="CBTC">CBTC</option><option value="USDCx">USDCx</option><option value="CC">CC</option><option value="cETH">cETH</option><option value="HANDL">HANDL</option></select></div>
+          <div class="mf"><label>Buy Token</label><select id="f-buy"><option value="USDCx">USDCx</option><option value="CBTC">CBTC</option><option value="CC">CC</option><option value="cETH">cETH</option><option value="HANDL">HANDL</option></select></div>
+        </div>
+        <div class="mf"><label>Amount to Sell</label><input id="f-amt" type="number" step="0.000001" placeholder="e.g. 0.000027"><div class="mhint">Check balance on cantex.io first</div></div>
+        <div class="mf"><label>Swap when CC fee is ≤</label><input id="f-fee" type="number" step="0.01" placeholder="e.g. 0.25"><div class="mhint">Bot swaps the moment fee drops to this</div></div>
+        <div class="mf"><label>After swap</label><select id="f-once"><option value="true">Disable rule (swap once)</option><option value="false">Keep active (repeat every time)</option></select></div>
+        <button class="badd" onclick="addRule()">Add Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trades -->
+  <div class="card">
+    <div class="ch"><div class="ct">Executed Swaps</div><div style="font-size:9px;color:var(--m2)" id="tcount">0</div></div>
+    <div class="cb" id="trades-panel"><div class="empty">No swaps yet</div></div>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="ch"><div class="ct">Activity Log</div><div style="font-size:9px;color:var(--g)">● LIVE</div></div>
+    <div class="cb"><div class="loglist" id="log-list"><div class="empty">Waiting...</div></div></div>
+  </div>
+
+  <div class="klink" onclick="goSetup()">⚙ Change Intent Key</div>
+</div>
+
+<script>
+const POLL = 3000;
+
+function saveKey() {
+  const k = document.getElementById('ikey').value.trim();
+  if (!k) { alert('Please enter your Intent Trading Key'); return; }
+  localStorage.setItem('ckey', k);
+  fetch('/api/configure', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({intent_key: k})}).catch(()=>{});
+  showPage('pg-dash');
+}
+
+function goSetup() { showPage('pg-setup'); }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const k = localStorage.getItem('ckey');
+  if (k) {
+    document.getElementById('ikey').value = k;
+    fetch('/api/configure', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({intent_key: k})}).catch(()=>{});
+    showPage('pg-dash');
+  }
+  fetchState();
+  setInterval(fetchState, POLL);
+});
+
+async function startBot() {
+  const res = await fetch('/api/start', {method:'POST'});
+  const d = await res.json();
+  if (!d.ok) alert(d.error || 'Could not start');
+  fetchState();
+}
+
+async function stopBot() {
+  await fetch('/api/stop', {method:'POST'});
+  fetchState();
+}
+
+function toggleForm() {
+  const f = document.getElementById('form'), b = document.getElementById('fbtn');
+  const open = f.style.display === 'none';
+  f.style.display = open ? 'block' : 'none';
+  b.textContent = open ? '− Hide' : '+ Add Rule';
+}
+
+async function addRule() {
+  const sell  = document.getElementById('f-sell').value;
+  const buy   = document.getElementById('f-buy').value;
+  const amt   = parseFloat(document.getElementById('f-amt').value);
+  const fee   = parseFloat(document.getElementById('f-fee').value);
+  const once  = document.getElementById('f-once').value === 'true';
+  if (!amt || !fee) { alert('Fill in all fields'); return; }
+  if (sell === buy) { alert('Sell and buy must be different'); return; }
+  await fetch('/api/rule', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({id:'r'+Date.now(), sell, buy, amount:amt, target_fee:fee, one_shot:once, enabled:true})
+  });
+  document.getElementById('f-amt').value = '';
+  document.getElementById('f-fee').value = '';
+  toggleForm();
+  fetchState();
+}
+
+async function toggleRule(id, enabled) {
+  await fetch(`/api/rule/${id}`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({enabled})});
+  fetchState();
+}
+
+async function deleteRule(id) {
+  if (!confirm('Delete this rule?')) return;
+  await fetch(`/api/rule/${id}`, {method:'DELETE'});
+  fetchState();
+}
+
+async function fetchState() {
+  try {
+    const r = await fetch('/api/state');
+    render(await r.json());
+  } catch(e) {}
+}
+
+function render(s) {
+  const on = s.running;
+  document.getElementById('pill').className = 'pill ' + (on ? 'on' : 'off');
+  document.getElementById('dot').className  = 'dot' + (on ? ' pulse' : '');
+  document.getElementById('stxt').textContent = on ? 'RUNNING' : 'STOPPED';
+  document.getElementById('bstart').disabled = on;
+  document.getElementById('bstop').disabled  = !on;
+  document.getElementById('warn-ecdsa').style.display = s.ecdsa_ok ? 'none' : 'block';
+
+  // Fee
+  const fee = s.current_fee;
+  const fn = document.getElementById('fee-num');
+  const fs = document.getElementById('fee-sub');
+  const ff = document.getElementById('fee-fill');
+  if (fee !== null && fee !== undefined) {
+    fn.textContent = Number(fee).toFixed(4);
+    fn.className = 'fee-num ' + (fee<=0.20?'cheap':fee<=0.30?'mid':'high');
+    const targets = Object.values(s.rules).filter(r=>r.enabled).map(r=>r.target_fee);
+    const low = targets.length ? Math.min(...targets) : null;
+    fs.textContent = low ? (fee<=low ? '✓ Target reached — swapping!' : 'Waiting for fee ≤ '+low+' CC') : (fee<=0.20?'Very cheap!':fee<=0.30?'Moderate':'High right now');
+    const pct = Math.min(100, Math.max(5, ((fee-0.1)/0.4)*100));
+    ff.style.width = pct+'%';
+    ff.style.background = fee<=0.20?'var(--g)':fee<=0.30?'var(--y)':'var(--r)';
+  }
+
+  // Rules
+  const rl = document.getElementById('rules-list');
+  const rules = Object.values(s.rules);
+  document.getElementById('rcount').textContent = rules.length + ' rule' + (rules.length!==1?'s':'');
+  rl.innerHTML = rules.length === 0 ? '<div class="empty">No rules yet</div>' :
+    rules.map(r => `
+      <div class="ri" style="opacity:${r.enabled?1:.45}">
+        <div class="rinfo">
+          <div class="rpair">${r.sell} → ${r.buy}</div>
+          <div class="rdesc">Sell ${r.amount} · ${r.one_shot?'once':'repeat'} · ${r.executions||0} done${r.last_triggered?' · '+r.last_triggered:''}</div>
+        </div>
+        <span class="rbadge">≤ ${r.target_fee} CC</span>
+        <div class="tog ${r.enabled?'on':'off'}" onclick="toggleRule('${r.id}',${!r.enabled})"></div>
+        <div class="rdel" onclick="deleteRule('${r.id}')">×</div>
+      </div>`).join('');
+
+  // Trades
+  const tp = document.getElementById('trades-panel');
+  document.getElementById('tcount').textContent = s.trades.length;
+  tp.innerHTML = s.trades.length === 0 ? '<div class="empty">No swaps yet</div>' :
+    s.trades.map(t => `
+      <div class="ti">
+        <div class="ttop"><span class="tpair">${t.sell} → ${t.buy}</span><span class="tfee">${Number(t.fee).toFixed(4)} CC</span></div>
+        <div class="tmeta">${t.time} · ${t.id}</div>
+      </div>`).join('');
+
+  // Log
+  const lf = document.getElementById('log-list');
+  lf.innerHTML = s.log.length === 0 ? '<div class="empty">Waiting...</div>' :
+    s.log.map(e => `
+      <div class="le">
+        <span class="lt2">${e.time}</span>
+        <span class="lm ${e.kind==='info'?'':e.kind}">${e.msg}</span>
+      </div>`).join('');
+}
+</script>
+</body>
+</html>
